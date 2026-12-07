@@ -1,5 +1,8 @@
 144 parques · Un nuevo horizonte
 
+🌐 Página web del proyecto:
+https://antho9219-png.github.io/144-parques-nuevo-horizonte/
+
 La transformación energética de Cuba a través de la expansión de la energía solar fotovoltaica, el territorio y la vida cotidiana.
 Proyecto de comunicación y periodismo de datos que explora el crecimiento de la infraestructura solar en Cuba, sus oportunidades y los desafíos que acompañan esta transición.
 
@@ -61,7 +64,7 @@ Pieza 2: Cuando el sol no es suficiente — Publicación de Instagram
 Esta pieza funciona como una extensión de la narrativa principal: permite acercarse al tema desde un formato propio de las redes sociales y conecta con el resto de la investigación.
 
 Publicación:
-Ver la publicación en Instagram
+https://www.instagram.com/p/DgqNANcETlY/?bqrl=MWlkaWUxanE2YzR0cQ==
 
 Pieza 3: La energía que llega a la vida cotidiana — Reportaje fotográfico
 
@@ -168,7 +171,7 @@ La experiencia está organizada en una página web con capítulos internos, lo q
 
 8. Acceso al producto transmedia
 
-Página web del proyecto:
+Página web:
 https://antho9219-png.github.io/144-parques-nuevo-horizonte/
 
 Repositorio de GitHub:
