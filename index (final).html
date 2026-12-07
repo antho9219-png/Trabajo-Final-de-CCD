@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <meta name="description" content="144 parques, un nuevo horizonte. Una investigación visual sobre la transformación energética de Cuba.">
+    <title>144 Parques | Un nuevo horizonte</title>
+   
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    html {
+        scroll-behavior: smooth;
+    }
+    body {
+        background: #080d13;
+        color: #f4f1e8;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    header {
+        position: absolute;
+        top: 0;
+        width: 100%;
+        padding: 25px 7%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+    }
+    .logo {
+        font-size: 15px;
+        letter-spacing: 3px;
+        font-weight: bold;
+    }
+    .logo span {
+        color: #f5bd45;
+    }
+    nav a {
+        color: #ddd;
+        text-decoration: none;
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+    .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 120px 10%;
+        position: relative;
+        overflow: hidden;
+        background:
+            linear-gradient(90deg, rgba(5,10,16,.96), rgba(5,10,16,.65)),
+            linear-gradient(0deg, #080d13, transparent),
+            url('https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=2000&q=85')
+            center/cover no-repeat;
+    }
+    .hero-content {
+        max-width: 850px;
+        position: relative;
+        z-index: 2;
+    }
+    .eyebrow {
+        color: #f5bd45;
+        letter-spacing: 5px;
+        font-size: 11px;
+        margin-bottom: 30px;
+        text-transform: uppercase;
+    }
+    h1 {
+        font-size: clamp(48px, 9vw, 105px);
+        line-height: .95;
+        letter-spacing: -5px;
+        text-transform: uppercase;
+        margin-bottom: 30px;
+    }
+    h1 span {
+        color: #f5bd45;
+    }
+    .hero-description {
+        color: #c4c8ca;
+        font-size: 17px;
+        line-height: 1.8;
+        max-width: 600px;
+        margin-bottom: 40px;
+    }
+    .button {
+        display: inline-block;
+        padding: 16px 28px;
+        background: #f5bd45;
+        color: #111;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 12px;
+        letter-spacing: 2px;
+        transition: .3s;
+    }
+    .button:hover {
+        background: #fff;
+        transform: translateY(-3px);
+    }
+    .section {
+        padding: 110px 10%;
+    }
+    .section-label {
+        color: #f5bd45;
+        font-size: 11px;
+        letter-spacing: 4px;
+        margin-bottom: 25px;
+    }
+    .intro h2 {
+        font-size: clamp(32px, 5vw, 58px);
+        line-height: 1.15;
+        max-width: 850px;
+        margin-bottom: 30px;
+    }
+    .intro p {
+        color: #aeb6bd;
+        max-width: 720px;
+        font-size: 17px;
+        line-height: 1.9;
+    }
+    .divider {
+        width: 70px;
+        height: 3px;
+        background: #f5bd45;
+        margin: 35px 0;
+    }
+    .stories {
+        background: #0d141d;
+    }
+        /* MAPA INTERACTIVO */
+    .map-section {
+        background: #080d13;
+    }
+    /* INDICADORES ESTADÍSTICOS */
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin: 40px 0;
+    }
+
+    .stat-card {
+        background: #111c27;
+        border: 1px solid #26313d;
+        padding: 28px 22px;
+        border-bottom: 3px solid #f5bd45;
+    }
+
+    .stat-number {
+        color: #f5bd45;
+        font-size: clamp(30px, 5vw, 48px);
+        font-weight: bold;
+        margin-bottom: 12px;
+    }
+
+    .stat-label {
+        color: #c4c8ca;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .stat-source {
+        color: #89939d;
+        font-size: 11px;
+        line-height: 1.7;
+        margin-top: 20px;
+    }
+
+    @media(max-width: 800px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .map-description {
+        color: #aeb6bd;
+        max-width: 750px;
+        font-size: 16px;
+        line-height: 1.8;
+        margin-bottom: 35px;
+    }
+
+    #mapa-cuba {
+        width: 100%;
+        height: 480px;
+        border: 1px solid #26313d;
+        border-radius: 4px;
+        z-index: 1;
+    }
+
+    .map-note {
+        color: #89939d;
+        font-size: 12px;
+        margin-top: 18px;
+        line-height: 1.7;
+    }
+
+    @media(max-width: 800px) {
+        #mapa-cuba {
+            height: 380px;
+        }
+    }
+    .story-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin-top: 55px;
+    }
+    .story {
+        min-height: 330px;
+        padding: 30px;
+        border: 1px solid #26313d;
+        background: #111c27;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        transition: .3s;
+    }
+    .story:hover {
+        transform: translateY(-7px);
+        border-color: #f5bd45;
+    }
+   .story {
+display: block;
+min-height: 0;
+padding: 0;
+overflow: hidden;
+}
+
+.story summary {
+min-height: 330px;
+padding: 30px;
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+cursor: pointer;
+list-style: none;
+}
+
+.story summary::-webkit-details-marker {
+display: none;
+}
+
+.story summary::marker {
+   content: "";
+}
+
+.story[open] {
+border-color: #f5bd45;
+}
+
+.story-action {
+margin-top: 22px;
+color: #f5bd45;
+font-size: 11px;
+letter-spacing: 2px;
+}
+
+.story-details {
+padding: 0 30px 30px;
+border-top: 1px solid #26313d;
+}
+
+.story-format {
+display: block;
+margin-top: 22px;
+color: #f5bd45;
+font-size: 11px;
+letter-spacing: 1.5px;
+font-weight: bold;
+}
+
+.story-details p {
+color: #c2cbd3;
+font-size: 14px;
+line-height: 1.8;
+margin: 16px 0;
+}
+
+.story-link {
+display: inline-block;
+margin-top: 10px;
+color: #f5bd45;
+text-decoration: none;
+font-size: 12px;
+font-weight: bold;
+letter-spacing: 1px;
+}
+
+.story-pending {
+display: inline-block;
+margin-top: 10px;
+padding: 10px 12px;
+border: 1px solid #f5bd45;
+color: #f5bd45;
+font-size: 11px;
+letter-spacing: 1px;
+}
+    .story-number {
+        color: #f5bd45;
+        font-size: 13px;
+        letter-spacing: 3px;
+        margin-bottom: 20px;
+    }
+    .story h3 {
+        font-size: 25px;
+        margin-bottom: 15px;
+    }
+    .story p {
+        color: #aeb6bd;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+    footer {
+        padding: 45px 10%;
+        border-top: 1px solid #26313d;
+        color: #89939d;
+        font-size: 12px;
+        line-height: 2;
+    }
+    @media(max-width: 800px) {
+        .story-grid {
+            grid-template-columns: 1fr;
+        }
+                nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        nav a {
+            font-size: 10px;
+        }
+        header {
+            padding: 22px 6%;
+        }
+        .hero {
+            padding: 130px 7%;
+        }
+        h1 {
+            letter-spacing: -2px;
+        }
+        .section {
+            padding: 80px 7%;
+        }
+    }
+   /* GALERÍA VISUAL */
+.gallery {
+    background: #0d141d;
+}
+
+.gallery-grid {
+    margin-top: 35px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.gallery-grid img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid #26313d;
+    transition: transform 0.3s ease;
+}
+
+.gallery-grid img:hover {
+    transform: scale(1.025);
+}
+/* ESCENA 02 — EL TRABAJO */
+
+.work-scene {
+    margin: 50px 0;
+    padding: 35px;
+    background: #0d141d;
+    border: 1px solid #26313d;
+}
+
+.work-scene h3 {
+    font-size: clamp(25px, 4vw, 34px);
+    line-height: 1.2;
+    margin-bottom: 22px;
+}
+
+.work-layout {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 30px;
+    align-items: center;
+    margin: 28px 0;
+}
+
+.work-photo {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid #26313d;
+}
+
+.work-copy {
+    color: #c4c8ca;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.work-copy p {
+    margin-bottom: 18px;
+}
+
+.work-chart {
+    padding: 25px;
+    background: #111c27;
+    border-left: 3px solid #f5bd45;
+}
+
+.work-chart h4 {
+    color: #f5bd45;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.work-chart-intro {
+    color: #aeb6bd;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.work-bar-item {
+    margin: 22px 0;
+}
+
+.work-bar-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #e8e8e8;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.work-bar-track {
+    height: 13px;
+    background: #26313d;
+    overflow: hidden;
+}
+
+.work-bar-fill {
+    height: 100%;
+    background: #f5bd45;
+}
+
+.work-hectares {
+    margin-top: 25px;
+    padding: 22px;
+    background: #172431;
+    text-align: center;
+}
+
+.work-hectares strong {
+    display: block;
+    color: #f5bd45;
+    font-size: 42px;
+    margin-bottom: 8px;
+}
+
+.work-hectares span {
+    color: #c4c8ca;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.work-source {
+    color: #89939d;
+    font-size: 11px;
+    line-height: 1.8;
+    margin-top: 25px;
+}
+
+.work-source a {
+    color: #f5bd45;
+}
+
+@media(max-width: 800px) {
+    .work-scene {
+        padding: 20px;
+    }
+
+    .work-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .work-photo {
+        height: 260px;
+    }
+}
+/* GRAFICA DE DONA — ESCENA 02 */
+
+.work-donut-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    padding: 24px 10px;
+}
+
+.work-donut {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: conic-gradient(
+        #d6a84b 0% 53.42%,
+        #527b70 53.42% 100%
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.work-donut-center {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.work-donut-center strong {
+    font-size: 25px;
+    color: #222;
+}
+
+.work-donut-center span {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #666;
+}
+
+.work-donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.work-donut-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.work-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.work-dot-one {
+    background: #d6a84b;
+}
+
+.work-dot-two {
+    background: #527b70;
+}
+
+.work-donut-item div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.work-donut-item strong {
+    font-size: 18px;
+}
+
+.work-donut-item span:not(.work-dot) {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+@media(max-width: 500px) {
+    .work-donut-container {
+        gap: 20px;
+    }
+
+    .work-donut {
+        width: 165px;
+        height: 165px;
+    }
+}
+
+/* VISTAS INTERNAS */
+[hidden]{display:none!important}
+.page-view{min-height:60vh}
+.story-button{width:100%;min-height:330px;padding:30px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;color:inherit;font:inherit;cursor:pointer;border-radius:0}
+.story-button .chapter{display:block;color:#f5bd45;font-size:13px;letter-spacing:3px;margin-bottom:20px}
+.story-button .story-action{display:block}
+.story-button:focus-visible,.back-home:focus-visible,nav a:focus-visible{outline:3px solid #f5bd45;outline-offset:4px}
+.chapter-toolbar{padding:105px 10% 0;background:#080d13}
+.back-home{border:1px solid #f5bd45;background:transparent;color:#f5bd45;padding:13px 18px;font-size:11px;letter-spacing:1.5px;font-weight:bold;cursor:pointer}
+.back-home:hover{background:#f5bd45;color:#111}
+.chapter-toolbar-bottom{padding:25px 10% 65px}
+.home-stats{background:#080d13}
+.instagram-frame{max-width:620px;min-height:250px;margin:35px auto;display:flex;justify-content:center;overflow:hidden}
+.instagram-media{width:100%;max-width:540px}
+.instagram-fallback{max-width:700px;margin:20px auto 0;color:#aeb6bd;line-height:1.8;text-align:center}
+.instagram-fallback a{display:inline-block;color:#f5bd45;margin-left:8px;font-weight:bold}
+@media(max-width:800px){.chapter-toolbar{padding:95px 7% 0}.chapter-toolbar-bottom{padding:20px 7% 55px}}
+
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">144 <span>PARQUES</span></div>
+
+    <nav aria-label="Navegación principal">
+  <a href="#inicio" data-home-link>INICIO</a>
+  <a href="#proyecto" data-home-link>PROYECTO</a>
+  <a href="#historias" data-home-link>HISTORIAS</a>
+</nav>
+</header>
+<main>
+
+<div id="home-view" class="page-view">
+<section class="hero" id="inicio">
+    <div class="hero-content">
+        <div class="eyebrow">CUBA · ENERGÍA · TRANSFORMACIÓN</div>
+        <h1>
+            144 PARQUES,<br>
+            <span>UN NUEVO</span><br>
+            HORIZONTE
+        </h1>
+        <p class="hero-description">
+            Cuba mira hacia el sol en busca de una transformación
+            energética. Detrás de cada parque fotovoltaico hay
+            una historia de oportunidades, desafíos y futuro.
+        </p>
+        <a href="#proyecto" class="button">EXPLORAR LA HISTORIA →</a>
+    </div>
+</section>
+<section class="section intro" id="proyecto">
+<div class="section-label">01 — EL CONTEXTO</div>
+<h2>Una transformación energética que merece ser contada.</h2>
+<div class="divider"></div>
+<p>
+    La energía solar fotovoltaica ha adquirido un papel
+    cada vez más importante en el debate energético cubano.
+    La instalación de nuevos parques representa una apuesta
+    por diversificar la matriz energética del país.
+    Pero ¿qué hay detrás de esta transformación?
+</p>
+</section>
+<section class="section home-stats" id="datos">
+  <div class="section-label">DATOS CLAVE</div>
+  <h2>La dimensión de la transformación.</h2>
+  <div class="stats-grid" id="datos">
+    <article class="stat-card">
+        <div class="stat-number">144</div>
+        <div class="stat-label">PARQUES FOTOVOLTAICOS REPORTADOS EN CUBA</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-number">1.418</div>
+        <div class="stat-label">MW DE POTENCIA FOTOVOLTAICA INSTALADA</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-number">21,4%</div>
+        <div class="stat-label">GENERACIÓN ELÉCTRICA PROCEDENTE DE FUENTES RENOVABLES</div>
+    </article>
+</div>
+<p class="stat-source">
+    Fuente: Xinhua, 24 de septiembre de 2026.
+    Datos sobre la expansión fotovoltaica y la generación
+    eléctrica renovable en Cuba.
+    <a href="https://www.spanish.xinhuanet.com/20260924/2158d92b89384afda820efd1cca9bb4d/c.html"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="color: #f5bd45;">
+       Consultar publicación original.
+    </a>
+</p>
+</section>
+
+<section class="section stories" id="historias">
+  <div class="section-label">03 — RECORRIDO NARRATIVO</div>
+  <h2>Una historia. Tres perspectivas.</h2>
+  <div class="story-grid">
+    <button class="story story-button" type="button" data-open-view="capitulo-01" aria-controls="capitulo-01">
+      <span class="chapter">CAPÍTULO 01</span><h3>El despertar del sol</h3>
+      <p>El crecimiento de la energía solar y la expansión de los parques fotovoltaicos en Cuba.</p>
+      <span class="story-action">ABRIR CAPÍTULO →</span>
+    </button>
+    <button class="story story-button" type="button" data-open-view="capitulo-02" aria-controls="capitulo-02">
+      <span class="chapter">CAPÍTULO 02</span><h3>Cuando el sol no es suficiente</h3>
+      <p>Los desafíos técnicos, económicos y energéticos que todavía enfrenta el país.</p>
+      <span class="story-action">ABRIR CAPÍTULO →</span>
+    </button>
+    <button class="story story-button" type="button" data-open-view="capitulo-03" aria-controls="capitulo-03">
+      <span class="chapter">CAPÍTULO 03</span><h3>La energía que llega a la vida cotidiana</h3>
+      <p>Las posibilidades y los retos de llevar la transformación energética a la sociedad.</p>
+      <span class="story-action">ABRIR CAPÍTULO →</span>
+    </button>
+  </div>
+</section>
+
+</div>
+
+<section class="page-view chapter-view" id="capitulo-01" hidden>
+  <div class="chapter-toolbar"><button class="back-home" type="button" data-back-home>← VOLVER AL INICIO</button></div>
+  <section class="section map-section" id="explorar">
+<div class="section-label">02 — EXPLORAR EL TERRITORIO</div>
+<h2>La transformación energética sobre el mapa de Cuba.</h2>
+<div class="divider"></div>
+<p class="map-description">
+    144 parques fotovoltaicos representan una transformación
+    de la infraestructura energética cubana. Pero esa expansión
+    no ocurre en un único lugar: se distribuye por el territorio,
+    conecta provincias y plantea nuevos desafíos.
+</p>
+<div class="divider"></div>
+<h3 style="font-size:25px; margin-bottom:15px;">
+    Una transformación que podemos explorar
+</h3>
+<p class="map-description">
+    Cada marcador representa un parque cuya ubicación ha sido
+    documentada. Selecciona los puntos del mapa para conocer
+    su nombre, localización, potencia y características verificadas.
+    El mapa se ampliará a medida que incorporemos nuevos registros.
+</p>
+<div id="mapa-cuba"></div>
+<div class="divider"></div>
+<div style="max-width: 850px; margin-top: 30px;">
+<div class="section-label">LA HISTORIA DETRÁS DEL TERRITORIO</div>
+<h3 style="font-size: 30px; margin-bottom: 20px;">
+    Cada punto representa una parte del cambio.
+</h3>
+<p class="map-description">
+    La expansión fotovoltaica no es solamente una cifra nacional.
+    También es una transformación territorial: nuevas instalaciones
+    aparecen en distintas provincias y se incorporan a una red
+    eléctrica que necesita adaptarse a nuevas fuentes de generación.
+</p>
+<p class="map-description">
+    Este mapa permite explorar los parques identificados en nuestra
+    investigación. Cada marcador contiene información documental
+    sobre una instalación. Las ubicaciones aproximadas se identifican
+    expresamente y los registros todavía no localizados permanecen
+    fuera del mapa.
+</p>
+<p class="map-description">
+    La pregunta que queda abierta es:
+    <strong style="color: #f5bd45;">
+        ¿Cómo se traduce esta expansión territorial en electricidad
+        disponible para la población?
+    </strong>
+    Esa es la cuestión que exploraremos en la siguiente pieza.
+</p>
+</div>
+<p class="map-note">
+    MAPA INTERACTIVO · CARTOGRAFÍA DE OPENSTREETMAP.
+    Las ubicaciones de los parques se incorporarán
+    a medida que sean verificadas.
+</p>
+<div id="mapa-resumen" style="
+    margin-top: 25px;
+    padding: 25px;
+    background: #111c27;
+    border-left: 3px solid #f5bd45;
+">
+    <div style="
+        color: #f5bd45;
+        font-size: 32px;
+        font-weight: bold;
+    " id="contador-parques">0</div>
+
+    <p style="color: #c4c8ca; margin-top: 8px;">
+        REGISTROS CON COORDENADAS INCORPORADAS AL MAPA
+    </p>
+
+    <p style="
+        color: #89939d;
+        font-size: 12px;
+        margin-top: 12px;
+        line-height: 1.7;
+    ">
+        El inventario geográfico está en construcción.
+        Solo se incorporan ubicaciones respaldadas por fuentes
+        documentales verificables.
+    </p>
+</div>
+</section>
+</section>
+
+<section class="page-view chapter-view" id="capitulo-02" hidden>
+  <div class="chapter-toolbar"><button class="back-home" type="button" data-back-home>← VOLVER AL INICIO</button></div>
+  <section class="section instagram-chapter">
+    <div class="section-label">CAPÍTULO 02 — PUBLICACIÓN VISUAL</div>
+    <h2>Cuando el sol no es suficiente</h2><div class="divider"></div>
+    <p class="map-description">Una pieza visual y divulgativa que amplía la historia
+    de la transformación energética cubana. A través de imágenes y contenido informativo,
+    permite acercarse a los desafíos, las oportunidades y las perspectivas de la energía solar en Cuba.</p>
+    <div class="instagram-frame">
+      <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DgqNANcETlY/?bqrl=MWlkaWUxanE2YzR0cQ==" data-instgrm-version="14">
+        <a href="https://www.instagram.com/p/DgqNANcETlY/?bqrl=MWlkaWUxanE2YzR0cQ==" target="_blank" rel="noopener noreferrer">Ver esta publicación en Instagram</a>
+      </blockquote>
+    </div>
+    <p class="instagram-fallback">Si Instagram no permite mostrar la publicación dentro de esta página,
+      puedes abrirla directamente:
+      <a href="https://www.instagram.com/p/DgqNANcETlY/?bqrl=MWlkaWUxanE2YzR0cQ==" target="_blank" rel="noopener noreferrer">VER PUBLICACIÓN EN INSTAGRAM →</a>
+    </p>
+  </section>
+</section>
+
+<section class="page-view chapter-view" id="capitulo-03" hidden>
+  <div class="chapter-toolbar"><button class="back-home" type="button" data-back-home>← VOLVER AL INICIO</button></div>
+  <!-- CAPÍTULO 03: REPORTAJE FOTOGRÁFICO -->
+
+<section class="section" id="vida-cotidiana" style="background:#080d13;">
+
+    <div class="section-label">04 — REPORTAJE FOTOGRÁFICO</div>
+
+    <h2>La energía que llega a la vida cotidiana.</h2>
+
+    <div class="divider"></div>
+
+    <p class="map-description">
+        La transformación energética no se mide solamente
+        en megavatios o instalaciones construidas. También
+        se observa en los espacios donde se instalan los
+        paneles, en las personas que trabajan con ellos
+        y en las oportunidades que puede ofrecer la energía solar.
+    </p>
+
+    <p class="map-description">
+        Este recorrido visual explora tres dimensiones:
+        el hogar, el trabajo y la expansión de la infraestructura.
+        Las fotografías muestran instalaciones y actividades
+        relacionadas con la energía fotovoltaica. No se atribuyen
+        a localidades concretas cuando su procedencia no está
+        documentalmente confirmada.
+    </p>
+
+    <div class="divider"></div>
+
+    <!-- ESCENA 1 -->
+
+<article style="margin:50px 0;">
+
+    <div class="section-label">01 — EL HOGAR</div>
+
+    <h3 style="font-size:30px; margin-bottom:18px;">
+        Cuando la energía transforma la vida dentro de casa.
+    </h3>
+
+    <img src="./IMG_2107.jpeg"
+         alt="Paneles solares instalados sobre el techo de una vivienda"
+         style="width:100%; max-height:520px; object-fit:cover;">
+
+    <p class="map-description" style="margin-top:22px;">
+        La transformación energética también se mide dentro
+        de los hogares. Disponer de electricidad no significa
+        únicamente encender una lámpara: permite conservar
+        alimentos, utilizar equipos domésticos, mantener
+        la comunicación y desarrollar actividades cotidianas.
+    </p>
+
+    <p class="map-description">
+        Según declaraciones del director de Energías Renovables
+        del Ministerio de Energía y Minas, publicadas por
+        Cubadebate el 17 de octubre de 2026, más de 150 000
+        viviendas cubanas contaban con sistemas solares
+        fotovoltaicos instalados.
+    </p>
+
+    <p class="map-description">
+        Detrás de esa cifra existen experiencias concretas.
+        En Alazanes, una comunidad rural de Sancti Spíritus,
+        el PNUD documentó el caso de María Reyes, cuya familia
+        pasó de disponer de electricidad entre cuatro y seis
+        horas diarias mediante un grupo electrógeno a contar
+        con suministro durante las 24 horas tras recibir
+        un sistema fotovoltaico autónomo.
+    </p>
+
+    <p class="map-description">
+        La diferencia no es solamente técnica. La electricidad
+        disponible durante todo el día amplía las posibilidades
+        para las tareas domésticas, la comunicación y las
+        actividades familiares.
+    </p>
+
+    <p class="map-description">
+        Sin embargo, esta transformación plantea una pregunta
+        social: ¿pueden todos los hogares acceder a estas
+        soluciones? El costo de los equipos, las baterías,
+        la instalación y el mantenimiento son factores
+        importantes para valorar su alcance.
+    </p>
+
+    <!-- GRÁFICA: CASO DOCUMENTADO EN ALAZANES -->
+
+    <div style="
+        margin:35px 0;
+        padding:25px;
+        background:#111c27;
+        border:1px solid #26313d;
+        border-left:3px solid #f5bd45;
+    ">
+
+        <div class="section-label">
+            DATOS · EXPERIENCIA DOCUMENTADA
+        </div>
+
+        <h4 style="font-size:21px; margin-bottom:12px;">
+            Electricidad disponible en un hogar de Alazanes
+        </h4>
+
+        <p style="
+            color:#aeb6bd;
+            font-size:13px;
+            line-height:1.7;
+            margin-bottom:25px;
+        ">
+            Horas de electricidad al día antes y después
+            de instalar un sistema fotovoltaico autónomo.
+        </p>
+
+        <div style="margin-bottom:24px;">
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                color:#c4c8ca;
+                font-size:13px;
+                margin-bottom:8px;
+            ">
+                <span>Antes · mínimo reportado</span>
+                <strong>4 horas</strong>
+            </div>
+
+            <div style="
+                width:100%;
+                height:16px;
+                background:#26313d;
+            ">
+                <div style="
+                    width:16.67%;
+                    height:16px;
+                    background:#d49a36;
+                "></div>
+            </div>
+
+        </div>
+
+        <div style="margin-bottom:24px;">
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                color:#c4c8ca;
+                font-size:13px;
+                margin-bottom:8px;
+            ">
+                <span>Antes · máximo reportado</span>
+                <strong>6 horas</strong>
+            </div>
+
+            <div style="
+                width:100%;
+                height:16px;
+                background:#26313d;
+            ">
+                <div style="
+                    width:25%;
+                    height:16px;
+                    background:#d49a36;
+                "></div>
+            </div>
+
+        </div>
+
+        <div>
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                color:#c4c8ca;
+                font-size:13px;
+                margin-bottom:8px;
+            ">
+                <span>Después · sistema fotovoltaico</span>
+                <strong>24 horas</strong>
+            </div>
+
+            <div style="
+                width:100%;
+                height:16px;
+                background:#26313d;
+            ">
+                <div style="
+                    width:100%;
+                    height:16px;
+                    background:#f5bd45;
+                "></div>
+            </div>
+
+        </div>
+
+        <p style="
+            color:#89939d;
+            font-size:11px;
+            line-height:1.7;
+            margin-top:22px;
+        ">
+            Escala: 0–24 horas diarias. El intervalo de 4–6 horas
+            corresponde al testimonio de María Reyes antes de
+            recibir el sistema. El resultado posterior corresponde
+            a esa vivienda, no al promedio nacional.
+        </p>
+
+    </div>
+
+    <p class="map-description">
+        Este caso permite observar cómo una solución fotovoltaica
+        autónoma puede transformar el acceso cotidiano a la
+        electricidad en una comunidad rural. No obstante,
+        una experiencia individual no permite afirmar que
+        todas las instalaciones produzcan los mismos resultados.
+    </p>
+
+    <div class="stat-source">
+        <strong>FUENTES DOCUMENTALES</strong><br><br>
+
+        Programa de las Naciones Unidas para el Desarrollo (PNUD),
+        25 de enero de 2024:
+        <a href="https://www.undp.org/es/cuba/noticias/luces-de-resiliencia-iniciativas-de-acceso-energia-limpia-en-comunidades-rurales-en-cuba"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="color:#f5bd45;">
+            Luces de resiliencia: iniciativas de acceso a energía
+            limpia en comunidades rurales en Cuba.
+        </a>
+        <br><br>
+
+        Cubadebate, 17 de octubre de 2026:
+        <a href="https://admin.cubainformacion.tv/cuba/20261017/125541/125541-ni-alerta-ni-freno-aclaran-especialistas-sobre-instalacion-de-paneles-solares-en-cuba"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="color:#f5bd45;">
+            Ni alerta ni freno: aclaran especialistas sobre
+            instalación de paneles solares en Cuba.
+        </a>
+        <br><br>
+
+        Fotografía: archivo visual del proyecto.
+        Ubicación y fecha: no verificadas.
+    </div>
+
+</article>
+
+    <div class="divider"></div>
+
+    <!-- ESCENA 2 -->
+<article class="work-scene">
+<div class="section-label">02 — EL TRABAJO</div>
+<h3>La transición energética también se construye con las manos.</h3>
+<div class="work-layout">
+    <div>
+        <img
+            class="work-photo"
+            src="./IMG_2106.jpeg"
+            alt="Personas trabajando en una instalación de paneles solares"
+        >
+        <p class="work-source">
+            Fotografía: archivo visual del proyecto.
+            Ubicación y fecha: no verificadas.
+        </p>
+    </div>
+    <div class="work-copy">
+        <p>
+            Detrás de cada instalación fotovoltaica hay personas,
+            conocimientos y trabajo. La transición energética no
+            consiste solamente en incorporar paneles solares:
+            también requiere organizar recursos, transportar equipos,
+            preparar las instalaciones y garantizar su funcionamiento.
+        </p>
+        <p>
+            En Cuba, uno de los programas anunciados contempla la
+            instalación de 5 000 sistemas fotovoltaicos de 2 kW,
+            donados por China. Según la distribución publicada,
+            2 671 sistemas se destinarían a centros vitales y
+            2 329 a viviendas aisladas.
+        </p>
+        <div class="work-chart">
+            <div class="section-label">
+                DISTRIBUCIÓN PREVISTA DE LOS 5 000 SISTEMAS
+            </div>
+            <div class="work-donut-container">
+                <div class="work-donut">
+                    <div class="work-donut-center">
+                        <strong>5 000</strong>
+                        <span>SISTEMAS</span>
+                    </div>
+                </div>
+                <div class="work-donut-legend">
+                    <div class="work-donut-item">
+                        <span class="work-dot work-dot-one"></span>
+                        <div>
+                            <strong>2 671</strong>
+                            <span>Centros vitales · 53,42 %</span>
+                        </div>
+                    </div>
+                    <div class="work-donut-item">
+                        <span class="work-dot work-dot-two"></span>
+                        <div>
+                            <strong>2 329</strong>
+                            <span>Viviendas aisladas · 46,58 %</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="work-source">
+                Distribución prevista de los sistemas fotovoltaicos
+                donados por China. No representa el número final
+                de instalaciones ejecutadas.
+            </p>
+        </div>
+        <p>
+            Estas cifras permiten observar cómo se proyecta distribuir
+            el programa entre dos necesidades: sostener servicios
+            esenciales y facilitar el acceso a la electricidad en
+            viviendas aisladas.
+        </p>
+        <p class="work-source">
+            Fuente: Granma, 2 de marzo de 2026. Información sobre
+            la distribución prevista del programa de 5 000 sistemas.
+        </p>
+        <p class="work-source">
+            La fotografía pertenece al archivo visual del proyecto.
+            No está identificada como parte de este programa ni se
+            dispone de información verificada sobre las personas
+            que aparecen en ella.
+        </p>
+    </div>
+</div>
+</article>
+
+    <div class="divider"></div>
+
+    <!-- ESCENA 3 — EL ENTORNO -->
+<article class="work-scene">
+<div class="section-label">03 — EL ENTORNO</div>
+<h3>La energía también deja una huella. La diferencia está en cómo se produce.</h3>
+<div class="work-layout">
+    <div>
+        <img
+            class="work-photo"
+            src="./IMG_2101.jpeg"
+            alt="Instalación fotovoltaica en un entorno abierto rodeado de vegetación"
+            loading="lazy"
+        >
+        <p class="work-source">
+            Fotografía: archivo visual del proyecto.
+            Ubicación y fecha: no verificadas.
+        </p>
+    </div>
+
+    <div class="work-copy">
+        <p>
+            La transición hacia fuentes renovables no consiste
+            únicamente en producir electricidad. También implica
+            considerar los recursos utilizados para fabricar,
+            transportar, instalar y mantener los equipos.
+        </p>
+
+        <p>
+            La energía fotovoltaica no está libre de impacto
+            ambiental. Sin embargo, cuando se analiza su ciclo
+            de vida completo, sus emisiones de gases de efecto
+            invernadero son considerablemente menores que las
+            asociadas a la generación eléctrica mediante carbón
+            y gas natural.
+        </p>
+
+        <div class="work-chart" style="background:#111C27;border-left:3px solid #F5BD45;padding:25px;border-radius:8px;color:#F4F1E8;">
+
+            <div class="section-label" style="color:#F5BD45;">
+                EMISIONES DURANTE EL CICLO DE VIDA
+            </div>
+
+            <p style="color:#BFC9CC;font-size:.9rem;line-height:1.6;">
+                Gramos de CO₂ equivalente por kilovatio-hora generado (g CO₂e/kWh).
+            </p>
+
+            <div style="margin:25px 0;">
+
+                <div style="margin-bottom:24px;">
+                    <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;">
+                        <strong style="color:#F4F1E8;">Carbón</strong>
+                        <strong style="color:#F5BD45;">820</strong>
+                    </div>
+                    <div style="height:17px;background:#263D42;border-radius:20px;overflow:hidden;">
+                        <div style="width:100%;height:100%;background:#F5BD45;border-radius:20px;"></div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:24px;">
+                    <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;">
+                        <strong style="color:#F4F1E8;">Gas natural</strong>
+                        <strong style="color:#65B7A5;">490</strong>
+                    </div>
+                    <div style="height:17px;background:#263D42;border-radius:20px;overflow:hidden;">
+                        <div style="width:59.76%;height:100%;background:#65B7A5;border-radius:20px;"></div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:24px;">
+                    <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;">
+                        <strong style="color:#F4F1E8;">Solar fotovoltaica</strong>
+                        <strong style="color:#65B7A5;">48</strong>
+                    </div>
+                    <div style="height:17px;background:#263D42;border-radius:20px;overflow:hidden;">
+                        <div style="width:5.85%;height:100%;background:#65B7A5;border-radius:20px;"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div style="padding:20px;background:#080D13;border-left:4px solid #F5BD45;margin-top:22px;border-radius:5px;">
+                <strong style="font-size:2rem;color:#F5BD45;">
+                    94,1 %
+                </strong>
+
+                <p style="margin:8px 0 0;color:#F4F1E8;line-height:1.6;">
+                    Menos emisiones de ciclo de vida de la fotovoltaica frente al carbón, al comparar las medianas de referencia del IPCC.
+                </p>
+            </div>
+
+            <p style="color:#BFC9CC;font-size:.78rem;line-height:1.6;margin-top:20px;">
+                Fuente: IPCC (2014), Climate Change 2014: Mitigation of Climate Change, Grupo de Trabajo III, Anexo III, tabla A.III.2.
+            </p>
+
+        </div>
+
+        <p>
+            La comparación ayuda a comprender una de las ventajas
+            ambientales de la energía solar: producir electricidad
+            con una huella climática mucho menor que la de las
+            principales tecnologías fósiles analizadas.
+        </p>
+
+        <p class="work-source">
+            Nota metodológica: los valores son referencias
+            internacionales y no representan mediciones de Cuba
+            ni de la instalación fotografiada. Se utilizan
+            medianas de emisiones durante el ciclo de vida.
+        </p>
+    </div>
+</div>
+</article>
+
+    <div class="divider"></div>
+
+    <!-- ESCENA 4 — LA INFRAESTRUCTURA -->
+<article class="work-scene">
+<div class="section-label">04 — LA INFRAESTRUCTURA</div>
+<h3>Detrás de cada parque solar existe una infraestructura de grandes dimensiones.</h3>
+
+<div class="work-layout">
+    <div>
+        <img
+            class="work-photo"
+            src="./IMG_2102.jpeg"
+            alt="Extensa instalación fotovoltaica formada por filas de paneles solares"
+            loading="lazy"
+        >
+        <p class="work-source">
+            Fotografía: archivo visual del proyecto.
+            Ubicación y fecha: no verificadas.
+        </p>
+    </div>
+
+    <div class="work-copy">
+        <p>
+            La generación fotovoltaica a gran escala requiere
+            mucho más que colocar paneles bajo el sol. Necesita
+            estructuras de soporte, equipos eléctricos, sistemas
+            de conversión y conexión con la red nacional.
+        </p>
+
+        <p>
+            Un ejemplo cubano es el parque Escuela de Enfermería,
+            situado en el municipio de El Cotorro, La Habana,
+            que quedó conectado al Sistema Electroenergético
+            Nacional el 21 de febrero de 2025.
+        </p>
+
+        <div class="work-chart" style="background:#111C27;border-left:3px solid #F5BD45;padding:25px;border-radius:8px;color:#F4F1E8;">
+
+            <div class="section-label" style="color:#F5BD45;">
+                DIMENSIONES DE UNA INSTALACIÓN REAL
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0;">
+
+                <div style="background:#080D13;padding:20px 14px;border-radius:8px;border:1px solid #263D42;">
+                    <strong style="font-size:clamp(1.6rem,4vw,2.3rem);color:#F5BD45;">21,8</strong>
+                    <div style="font-size:.9rem;margin-top:6px;color:#F4F1E8;">MW de potencia nominal</div>
+                </div>
+
+                <div style="background:#080D13;padding:20px 14px;border-radius:8px;border:1px solid #263D42;">
+                    <strong style="font-size:clamp(1.6rem,4vw,2.3rem);color:#65B7A5;">42 588</strong>
+                    <div style="font-size:.9rem;margin-top:6px;color:#F4F1E8;">Paneles fotovoltaicos</div>
+                </div>
+
+                <div style="background:#080D13;padding:20px 14px;border-radius:8px;border:1px solid #263D42;">
+                    <strong style="font-size:clamp(1.6rem,4vw,2.3rem);color:#65B7A5;">1 638</strong>
+                    <div style="font-size:.9rem;margin-top:6px;color:#F4F1E8;">Estructuras de soporte</div>
+                </div>
+
+                <div style="background:#080D13;padding:20px 14px;border-radius:8px;border:1px solid #263D42;">
+                    <strong style="font-size:clamp(1.6rem,4vw,2.3rem);color:#F5BD45;">37 000+</strong>
+                    <div style="font-size:.9rem;margin-top:6px;color:#F4F1E8;">MWh de generación anual prevista</div>
+                </div>
+
+            </div>
+
+            <div style="margin-top:28px;padding:20px;background:#080D13;border:1px solid #263D42;border-radius:8px;">
+
+                <div class="section-label" style="color:#F5BD45;">
+                    POTENCIA Y GENERACIÓN: DOS MEDIDAS DIFERENTES
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px;">
+
+                    <div>
+                        <strong style="font-size:1.6rem;color:#F5BD45;">MW</strong>
+                        <p style="margin:5px 0 0;color:#F4F1E8;line-height:1.6;">
+                            Mide la potencia: la capacidad de generar electricidad en un momento.
+                        </p>
+                    </div>
+
+                    <div>
+                        <strong style="font-size:1.6rem;color:#65B7A5;">MWh</strong>
+                        <p style="margin:5px 0 0;color:#F4F1E8;line-height:1.6;">
+                            Mide la energía producida durante un período de tiempo.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <p style="color:#BFC9CC;font-size:.78rem;line-height:1.6;margin-top:20px;">
+                Fuente: Cubadebate, 21 de febrero de 2025. Información sobre el parque Escuela de Enfermería.
+            </p>
+
+        </div>
+
+        <p>
+            La escala de esta instalación permite comprender
+            el esfuerzo técnico y material que requiere
+            incorporar generación solar al sistema eléctrico.
+            Cada cifra representa una parte de la infraestructura
+            necesaria para transformar la radiación solar
+            en electricidad.
+        </p>
+
+        <p class="work-source">
+            Nota: las cifras corresponden al parque Escuela
+            de Enfermería, no a la instalación que aparece
+            en la fotografía. La generación anual es una
+            previsión publicada.
+        </p>
+    </div>
+</div>
+</article>
+
+    <div class="divider"></div>
+
+    <!-- ESCENA 5 — EL DESARROLLO -->
+<article class="work-scene">
+<div class="section-label">05 — EL DESARROLLO</div>
+<h3>La transición energética no sucede de un día para otro: se construye etapa por etapa.</h3>
+
+<div class="work-layout">
+    <div>
+        <img
+            class="work-photo"
+            src="./IMG_2113.jpeg"
+            alt="Estructuras y paneles de una instalación fotovoltaica en desarrollo"
+            loading="lazy"
+        >
+        <p class="work-source">
+            Fotografía: archivo visual del proyecto.
+            Ubicación y fecha: no verificadas.
+        </p>
+    </div>
+
+    <div class="work-copy">
+        <p>
+            La transformación del sistema eléctrico requiere
+            planificación, inversión, construcción y puesta
+            en funcionamiento. Cada parque solar representa
+            una etapa de un proceso que necesita coordinación
+            técnica y recursos materiales.
+        </p>
+
+        <p>
+            En Cuba, el programa de expansión fotovoltaica
+            permite observar ese proceso a través de varios
+            momentos documentados.
+        </p>
+
+        <div class="work-chart" style="background:#111C27;border-left:3px solid #F5BD45;padding:25px;border-radius:8px;color:#F4F1E8;">
+
+            <div class="section-label" style="color:#F5BD45;">
+                EL CAMINO DE LA EXPANSIÓN FOTOVOLTAICA
+            </div>
+
+            <div style="position:relative;margin:30px 0 20px;padding-left:30px;">
+
+                <div style="position:absolute;left:8px;top:8px;bottom:15px;width:3px;background:#F5BD45;"></div>
+
+                <div style="position:relative;margin-bottom:32px;">
+                    <span style="position:absolute;left:-29px;top:5px;width:17px;height:17px;background:#F5BD45;border:3px solid #080D13;border-radius:50%;"></span>
+
+                    <strong style="color:#65B7A5;">MARZO DE 2024</strong>
+
+                    <p style="color:#F4F1E8;line-height:1.6;margin:8px 0;">
+                        Se anuncia la planificación de 92 parques solares fotovoltaicos, con una capacidad aproximada de 2 000 MW y horizonte de ejecución hasta 2028.
+                    </p>
+
+                    <span style="font-size:.8rem;color:#BFC9CC;">OBJETIVO ANUNCIADO</span>
+                </div>
+
+                <div style="position:relative;margin-bottom:32px;">
+                    <span style="position:absolute;left:-29px;top:5px;width:17px;height:17px;background:#65B7A5;border:3px solid #080D13;border-radius:50%;"></span>
+
+                    <strong style="color:#65B7A5;">FEBRERO DE 2025</strong>
+
+                    <p style="color:#F4F1E8;line-height:1.6;margin:8px 0;">
+                        El parque fotovoltaico Escuela de Enfermería, de aproximadamente 21,8 MW, marca un hito en la puesta en funcionamiento de estas instalaciones.
+                    </p>
+
+                    <span style="font-size:.8rem;color:#BFC9CC;">HITO DE PUESTA EN FUNCIONAMIENTO</span>
+                </div>
+
+                <div style="position:relative;">
+                    <span style="position:absolute;left:-29px;top:5px;width:17px;height:17px;background:#F5BD45;border:3px solid #080D13;border-radius:50%;"></span>
+
+                    <strong style="color:#65B7A5;">MARZO DE 2026</strong>
+
+                    <p style="color:#F4F1E8;line-height:1.6;margin:8px 0;">
+                        Se informa sobre 52 parques montados, con una capacidad superior a 1 000 MW.
+                    </p>
+
+                    <span style="font-size:.8rem;color:#BFC9CC;">AVANCE DE CONSTRUCCIÓN INFORMADO</span>
+                </div>
+
+            </div>
+
+            <div style="padding:20px;background:#080D13;border-left:4px solid #F5BD45;margin-top:25px;border-radius:5px;">
+
+                <div class="section-label" style="color:#65B7A5;">
+                    HORIZONTE DEL PROGRAMA
+                </div>
+
+                <strong style="font-size:2.2rem;color:#F5BD45;">2028</strong>
+
+                <p style="margin:8px 0 0;color:#F4F1E8;line-height:1.6;">
+                    Fecha prevista para alcanzar los objetivos de expansión fotovoltaica anunciados.
+                </p>
+
+            </div>
+
+            <p class="work-source" style="color:#BFC9CC;font-size:.78rem;line-height:1.6;margin-top:20px;">
+                Fuentes: información institucional y publicaciones periodísticas sobre el programa de expansión fotovoltaica en Cuba, correspondientes a marzo de 2024, febrero de 2025 y marzo de 2026.
+            </p>
+
+        </div>
+
+        <p>
+            La evolución del programa muestra que la transición
+            energética no se mide solamente por los proyectos
+            anunciados. También importa cuántas instalaciones
+            se construyen, cuáles se conectan y cuánta electricidad
+            consiguen aportar al sistema.
+        </p>
+
+        <p class="work-source">
+            Nota metodológica: los 92 parques y los 2 000 MW
+            corresponden a una meta anunciada. Los 52 parques
+            corresponden a un avance de montaje comunicado
+            en marzo de 2026. Las cifras describen etapas
+            diferentes y no deben interpretarse como equivalentes.
+        </p>
+    </div>
+</div>
+</article>
+
+    <div class="divider"></div>
+
+    <!-- CIERRE -->
+
+    <div style="max-width:850px; margin-top:55px;">
+
+        <div class="section-label">06 — EL HORIZONTE SOCIAL</div>
+
+        <h3 style="font-size:34px; line-height:1.2; margin-bottom:22px;">
+            La pregunta no es solamente cuánta energía podemos producir.
+        </h3>
+
+        <p class="map-description">
+            También importa cómo se distribuye, quién puede acceder
+            a las nuevas soluciones y qué condiciones hacen posible
+            aprovecharlas en hogares, centros de trabajo y comunidades.
+        </p>
+
+        <p class="map-description">
+            La transformación energética alcanza su verdadero
+            sentido cuando la infraestructura se convierte
+            en oportunidades concretas para la sociedad.
+        </p>
+
+        <p class="map-description">
+            <strong style="color:#f5bd45;">
+                ¿Cómo conseguir que los avances de la energía solar
+                se traduzcan en beneficios accesibles para todos?
+            </strong>
+        </p>
+
+    </div>
+
+</section>
+  <section class="section gallery" id="galeria">
+    <div class="section-label">06 — GALERÍA VISUAL</div>
+    <h2>El cambio también se puede ver.</h2>
+    <div class="divider"></div>
+    <p class="map-description">
+    Imágenes del archivo visual de este proyecto que permiten
+    observar instalaciones, equipos y actividades relacionadas
+    con la energía solar fotovoltaica. La ubicación y la fecha
+    de cada fotografía no se consideran verificadas cuando no
+    existe documentación que las confirme.
+</p>
+   <div class="gallery-grid">
+    <img src="./IMG_2100.jpeg" alt="Imagen de energía solar">
+    <img src="./IMG_2101.jpeg" alt="Instalación de paneles solares">
+    <img src="./IMG_2102.jpeg" alt="Parque de paneles solares">
+    <img src="./IMG_2103.jpeg" alt="Paneles solares en funcionamiento">
+    <img src="./IMG_2104.jpeg" alt="Infraestructura fotovoltaica">
+    <img src="./IMG_2106.jpeg" alt="Vista de una instalación solar">
+    <img src="./IMG_2107.jpeg" alt="Paneles solares en un paisaje">
+    <img src="./IMG_2108.jpeg" alt="Sistema de energía fotovoltaica">
+    <img src="./IMG_2109.jpeg" alt="Trabajo en una instalación solar">
+    <img src="./IMG_2111.jpeg" alt="Paneles solares en una vivienda">
+    <img src="./IMG_2113.jpeg" alt="Instalación de energía solar">
+    <img src="./IMG_2114.jpeg" alt="Paisaje con paneles solares">
+</div>
+</section>
+  <div class="chapter-toolbar chapter-toolbar-bottom"><button class="back-home" type="button" data-back-home>← VOLVER AL INICIO</button></div>
+</section>
+
+</main>
+<footer>
+    <p>144 PARQUES, UN NUEVO HORIZONTE</p>
+    <p>Proyecto de comunicación y periodismo de datos.</p>
+    <p>Cuba · 2026</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script async src="https://www.instagram.com/embed.js"></script>
+<script>
+(() => {
+  const views = [...document.querySelectorAll(".page-view")];
+  let mapa = null, mapaInicializado = false;
+
+  function mostrarVista(id) {
+    views.forEach(v => v.hidden = v.id !== id);
+    window.scrollTo({top:0, behavior:"instant"});
+    if (id === "capitulo-01") {
+      inicializarMapa();
+      if (mapa) {
+        requestAnimationFrame(() => mapa.invalidateSize());
+        setTimeout(() => mapa && mapa.invalidateSize(), 180);
+      }
+    }
+    if (id === "capitulo-02" && window.instgrm?.Embeds) window.instgrm.Embeds.process();
+  }
+
+  document.querySelectorAll("[data-open-view]").forEach(b =>
+    b.addEventListener("click", () => mostrarVista(b.dataset.openView))
+  );
+  document.querySelectorAll("[data-back-home], [data-home-link]").forEach(el =>
+    el.addEventListener("click", ev => {
+      ev.preventDefault();
+      const target = el.getAttribute("href");
+      mostrarVista("home-view");
+      if (target === "#proyecto" || target === "#historias")
+        setTimeout(() => document.querySelector(target)?.scrollIntoView({behavior:"smooth"}), 30);
+    })
+  );
+
+  function inicializarMapa() {
+    if (mapaInicializado) return;
+    mapaInicializado = true;
+    const contenedor = document.getElementById("mapa-cuba");
+    if (!contenedor) return;
+    if (!window.L) {
+      contenedor.innerHTML = '<p style="padding:20px;color:#f5bd45;">No se pudo cargar el mapa. Comprueba la conexión e inténtalo de nuevo.</p>';
+      return;
+    }
+    mapa = L.map("mapa-cuba").setView([21.8,-79.5],6);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:"&copy; OpenStreetMap contributors"
+    }).addTo(mapa);
+
+    // Inventario original del proyecto: no se modificaron sus datos.
+    const parques = [
+      {nombre:"Mariel",provincia:"Artemisa",potencia:"10.5 MWp DC (fase Habana Libre)",latitud:23.0038,longitud:-82.7874,precision:"Aproximada",estado:"En operación",anio:2021,fuente:"Global Energy Monitor",url:"https://www.gem.wiki/Mariel_solar_farm"},
+      {nombre:"Luaces",provincia:"Camagüey",potencia:"23.85 MWp DC",latitud:21.2796,longitud:-78.1542,precision:"Exacta",estado:"En operación",anio:2025,fuente:"Global Energy Monitor",url:"https://www.gem.wiki/Luaces_solar_farm"},
+      {nombre:"Alcalde Mayor",provincia:"Cienfuegos",potencia:"21.9 MW",latitud:22.2775,longitud:-80.5601,precision:"Aproximada",estado:"En operación",anio:2025,fuente:"Global Energy Monitor",url:"https://www.gem.wiki/Alcalde_Mayor_solar_farm"},
+      {nombre:"El Rincón",provincia:"La Habana",potencia:"21.87 MWac",latitud:22.9515,longitud:-82.4163,precision:"Aproximada",estado:"En operación",anio:2025,fuente:"Global Energy Monitor",url:"https://www.gem.wiki/El_Rinc%C3%B3n_solar_farm"},
+      {nombre:"Hoyo Colorado",provincia:"Matanzas",potencia:"21.87 MW",latitud:22.9804,longitud:-80.7760,precision:"Aproximada",estado:"En operación",anio:2025,fuente:"Global Energy Monitor",url:"https://www.gem.wiki/Hoyo_Colorado_solar_farm"},
+      {nombre:"La Sábana",provincia:"Granma",potencia:"21.87 MW",latitud:20.3907,longitud:-76.6124,precision:"Exacta",estado:"En operación",anio:2025,fuente:"Global Energy Monitor",url:"https://www.gem.wiki/La_S%C3%A1bana_solar_farm"},
+      {nombre:"Cabaiguán",provincia:"Sancti Spíritus",potencia:null,latitud:null,longitud:null,precision:"Pendiente de verificar",estado:"Pendiente de verificar",anio:null,fuente:"Pendiente de contrastar"},
+      {nombre:"Calabazar de Sagua",provincia:"Villa Clara",potencia:null,latitud:null,longitud:null,precision:"Pendiente de verificar",estado:"Pendiente de verificar",anio:null,fuente:"Pendiente de contrastar"}
+    ];
+
+    let conCoordenadas=0, exactas=0, aproximadas=0;
+    parques.forEach(p => {
+      if (typeof p.latitud !== "number" || typeof p.longitud !== "number" ||
+          !Number.isFinite(p.latitud) || !Number.isFinite(p.longitud)) return;
+      const marker=L.circleMarker([p.latitud,p.longitud],{
+        radius:8,color:"#f5bd45",fillColor:"#f5bd45",fillOpacity:.9,weight:2
+      });
+      const popup=`<div style="font-family:Arial;min-width:200px;line-height:1.6">
+        <h3 style="color:#b47a12;margin-bottom:10px">${p.nombre}</h3>
+        <p><strong>Provincia:</strong> ${p.provincia}</p>
+        <p><strong>Potencia:</strong> ${p.potencia ?? "Pendiente de verificar"}</p>
+        <p><strong>Estado:</strong> ${p.estado ?? "Sin información"}</p>
+        <p><strong>Año:</strong> ${p.anio ?? "Sin información"}</p>
+        <p><strong>Precisión geográfica:</strong> ${p.precision ?? "No especificada"}</p>
+        <hr style="margin:10px 0"><p style="font-size:11px"><strong>Fuente:</strong> ${p.fuente}</p>
+        ${p.url ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer" style="color:#b47a12;font-size:12px">Consultar ficha documental</a>` : ""}
+      </div>`;
+      marker.bindPopup(popup).addTo(mapa);
+      conCoordenadas++;
+      if(p.precision==="Exacta") exactas++;
+      if(p.precision==="Aproximada") aproximadas++;
+    });
+    document.getElementById("contador-parques").textContent=conCoordenadas;
+    const provincias=new Set(parques.filter(p=>typeof p.latitud==="number"&&typeof p.longitud==="number").map(p=>p.provincia));
+    const pendientes=parques.length-conCoordenadas;
+    const resumen=document.createElement("div");
+    resumen.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-top:20px";
+    resumen.innerHTML=`
+      <div class="stat-card"><div class="stat-number">${provincias.size}</div><div class="stat-label">PROVINCIAS REPRESENTADAS</div></div>
+      <div class="stat-card"><div class="stat-number">${exactas}</div><div class="stat-label">UBICACIONES CLASIFICADAS COMO EXACTAS</div></div>
+      <div class="stat-card"><div class="stat-number">${aproximadas}</div><div class="stat-label">UBICACIONES APROXIMADAS</div></div>
+      <div class="stat-card"><div class="stat-number">${pendientes}</div><div class="stat-label">REGISTROS PENDIENTES DE LOCALIZACIÓN</div></div>
+      <div class="stat-card"><div class="stat-number">${parques.length}</div><div class="stat-label">REGISTROS EN NUESTRO INVENTARIO</div></div>`;
+    document.getElementById("mapa-resumen").appendChild(resumen);
+  }
+  mostrarVista("home-view");
+})();
+</script>
+
+</body>
+</html>
